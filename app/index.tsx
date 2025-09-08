@@ -1,15 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import AuthScreen from '@/components/AuthScreen';
 import { Redirect } from 'expo-router';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Index() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { isAuthenticated, login } = useAuth();
 
   const handleAuthSuccess = (user: { name: string; email: string; role: string }) => {
-    // Here you would typically store the user data in your state management solution
-    // For now, we'll just set the authentication state
-    setIsAuthenticated(true);
+    login(user);
   };
 
   if (isAuthenticated) {

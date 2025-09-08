@@ -17,6 +17,9 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
+  Shield,
+  Users,
+  Briefcase,
 } from 'lucide-react-native';
 
 interface AuthScreenProps {
@@ -34,6 +37,30 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
   const [selectedRole, setSelectedRole] = useState('Team Member');
 
   const roles = ['Admin', 'Project Manager', 'Team Member'];
+
+  // Quick login data for each role
+  const quickLoginData = {
+    'Admin': {
+      name: 'Alex Thompson',
+      email: 'admin@company.com',
+      role: 'Admin'
+    },
+    'Project Manager': {
+      name: 'Sarah Johnson',
+      email: 'pm@company.com',
+      role: 'Project Manager'
+    },
+    'Team Member': {
+      name: 'Mike Chen',
+      email: 'member@company.com',
+      role: 'Team Member'
+    }
+  };
+
+  const handleQuickLogin = (role: string) => {
+    const userData = quickLoginData[role as keyof typeof quickLoginData];
+    onAuthSuccess(userData);
+  };
 
   const handleAuth = () => {
     if (!email || !password) {
@@ -80,6 +107,39 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
               }
             </Text>
           </View>
+
+          {/* Quick Login Section - Only show in login mode */}
+          {isLogin && (
+            <View style={styles.quickLoginSection}>
+              <Text style={styles.quickLoginTitle}>Quick Login</Text>
+              <Text style={styles.quickLoginSubtitle}>Choose a role to login instantly</Text>
+              <View style={styles.quickLoginButtons}>
+                <TouchableOpacity 
+                  style={[styles.quickLoginButton, styles.adminButton]} 
+                  onPress={() => handleQuickLogin('Admin')}
+                >
+                  <Shield size={24} color="#FFFFFF" />
+                  <Text style={styles.quickLoginButtonText}>Admin</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  style={[styles.quickLoginButton, styles.pmButton]} 
+                  onPress={() => handleQuickLogin('Project Manager')}
+                >
+                  <Briefcase size={24} color="#FFFFFF" />
+                  <Text style={styles.quickLoginButtonText}>Project Manager</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  style={[styles.quickLoginButton, styles.memberButton]} 
+                  onPress={() => handleQuickLogin('Team Member')}
+                >
+                  <Users size={24} color="#FFFFFF" />
+                  <Text style={styles.quickLoginButtonText}>Team Member</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
 
           {/* Form */}
           <View style={styles.form}>
@@ -337,5 +397,56 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#2563EB',
     fontWeight: '600',
+  },
+  // Quick Login Styles
+  quickLoginSection: {
+    marginBottom: 32,
+  },
+  quickLoginTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#111827',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  quickLoginSubtitle: {
+    fontSize: 14,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  quickLoginButtons: {
+    gap: 12,
+  },
+  quickLoginButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  adminButton: {
+    backgroundColor: '#DC2626', // Red for Admin
+  },
+  pmButton: {
+    backgroundColor: '#059669', // Green for Project Manager
+  },
+  memberButton: {
+    backgroundColor: '#2563EB', // Blue for Team Member
+  },
+  quickLoginButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
 });

@@ -6,9 +6,12 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { User, Mail, Phone, MapPin, Settings, Bell, Shield, CircleHelp as HelpCircle, LogOut, CreditCard as Edit3, Camera, Award, ChartBar as BarChart3 } from 'lucide-react-native';
+import { useAuth } from '@/contexts/AuthContext';
+import { router } from 'expo-router';
 
 interface SettingItemProps {
   icon: React.ReactNode;
@@ -65,6 +68,30 @@ function StatCard({ title, value, color }: { title: string; value: string; color
 
 export default function Profile() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Sign Out',
+      'Are you sure you want to sign out?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Sign Out',
+          style: 'destructive',
+          onPress: () => {
+            // First logout to update auth state
+            logout();
+            // Reset navigation stack and go to login
+            router.push('/');
+          },
+        },
+      ]
+    );
+  };
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [taskReminders, setTaskReminders] = useState(true);
 
@@ -91,8 +118,8 @@ export default function Profile() {
           </View>
           
           <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>Sarah Johnson</Text>
-            <Text style={styles.profileRole}>Project Manager</Text>
+            <Text style={styles.profileName}>{user?.name || 'User'}</Text>
+            <Text style={styles.profileRole}>{user?.role || 'Team Member'}</Text>
             <Text style={styles.profileTeam}>Design Team • Acme Corp</Text>
           </View>
         </View>
@@ -205,7 +232,7 @@ export default function Profile() {
         </View>
 
         {/* Logout */}
-        <TouchableOpacity style={styles.logoutButton}>
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <LogOut size={20} color="#DC2626" />
           <Text style={styles.logoutText}>Sign Out</Text>
         </TouchableOpacity>
